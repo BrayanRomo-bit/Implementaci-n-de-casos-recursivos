@@ -5,6 +5,8 @@ namespace Implementación_de_casos_recursivos.DynamicMemory
 {
     public sealed class DynamicHanoiSolver
     {
+        public const int MaxSupportedDisks = 28;
+
         private Stack<int>[] _pegs = Array.Empty<Stack<int>>();
         private List<MoveStep> _recordedMoves = new List<MoveStep>();
         private long _totalMoves;
@@ -15,9 +17,9 @@ namespace Implementación_de_casos_recursivos.DynamicMemory
 
         public RecursionMetrics Solve(int diskCount, bool recordMoves, CancellationToken cancellationToken = default)
         {
-            if (diskCount < 1)
+            if (diskCount < 1 || diskCount > MaxSupportedDisks)
             {
-                throw new ArgumentOutOfRangeException(nameof(diskCount), "El numero de discos debe ser mayor o igual a 1.");
+                throw new ArgumentOutOfRangeException(nameof(diskCount), $"El numero de discos debe estar entre 1 y {MaxSupportedDisks}.");
             }
 
             long bytesBefore = GC.GetAllocatedBytesForCurrentThread();
@@ -32,15 +34,13 @@ namespace Implementación_de_casos_recursivos.DynamicMemory
 
             return new RecursionMetrics
             {
-                MemoryModel = MemoryModelType.Dynamic,
                 DiskCount = diskCount,
                 MaxCallDepth = _maxDepth,
                 TotalRecursiveCalls = _totalCalls,
                 TotalMoves = _totalMoves,
                 ElapsedMilliseconds = stopwatch.Elapsed.TotalMilliseconds,
                 ElapsedTicks = stopwatch.ElapsedTicks,
-                AllocatedBytes = allocated,
-                MemorySummary = $"Stack<int>[3] dinamico y List<MoveStep> ({_recordedMoves.Count} registros)"
+                AllocatedBytes = allocated
             };
         }
 

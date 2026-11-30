@@ -11,8 +11,6 @@
         private Panel pnlSimControls;
         private Label lblDisks;
         private NumericUpDown numDisks;
-        private Label lblMemoryModel;
-        private ComboBox cmbMemoryModel;
         private Label lblSpeed;
         private TrackBar trackSpeed;
         private Button btnStartSim;
@@ -64,8 +62,6 @@
             btnStartSim = new Button();
             trackSpeed = new TrackBar();
             lblSpeed = new Label();
-            cmbMemoryModel = new ComboBox();
-            lblMemoryModel = new Label();
             numDisks = new NumericUpDown();
             lblDisks = new Label();
             lblSimStatus = new Label();
@@ -151,59 +147,44 @@
             numDisks.TabIndex = 1;
             numDisks.Value = new decimal(new int[] { 4, 0, 0, 0 });
 
-            lblMemoryModel.AutoSize = true;
-            lblMemoryModel.Location = new Point(200, 17);
-            lblMemoryModel.Name = "lblMemoryModel";
-            lblMemoryModel.Size = new Size(58, 15);
-            lblMemoryModel.TabIndex = 2;
-            lblMemoryModel.Text = "Memoria:";
-
-            cmbMemoryModel.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbMemoryModel.FormattingEnabled = true;
-            cmbMemoryModel.Items.AddRange(new object[] { "Estatica", "Dinamica" });
-            cmbMemoryModel.Location = new Point(264, 14);
-            cmbMemoryModel.Name = "cmbMemoryModel";
-            cmbMemoryModel.Size = new Size(105, 23);
-            cmbMemoryModel.TabIndex = 3;
-
             lblSpeed.AutoSize = true;
-            lblSpeed.Location = new Point(384, 17);
+            lblSpeed.Location = new Point(206, 17);
             lblSpeed.Name = "lblSpeed";
             lblSpeed.Size = new Size(65, 15);
-            lblSpeed.TabIndex = 4;
+            lblSpeed.TabIndex = 2;
             lblSpeed.Text = "Intervalo:";
 
-            trackSpeed.Location = new Point(452, 10);
+            trackSpeed.Location = new Point(276, 10);
             trackSpeed.Maximum = 500;
             trackSpeed.Minimum = 15;
             trackSpeed.Name = "trackSpeed";
-            trackSpeed.Size = new Size(140, 45);
-            trackSpeed.TabIndex = 5;
+            trackSpeed.Size = new Size(150, 45);
+            trackSpeed.TabIndex = 3;
             trackSpeed.TickFrequency = 50;
             trackSpeed.Value = 150;
             trackSpeed.Scroll += trackSpeed_Scroll;
 
-            btnStartSim.Location = new Point(606, 12);
+            btnStartSim.Location = new Point(440, 12);
             btnStartSim.Name = "btnStartSim";
             btnStartSim.Size = new Size(90, 28);
-            btnStartSim.TabIndex = 6;
+            btnStartSim.TabIndex = 4;
             btnStartSim.Text = "Iniciar";
             btnStartSim.UseVisualStyleBackColor = true;
             btnStartSim.Click += btnStartSim_Click;
 
             btnPauseSim.Enabled = false;
-            btnPauseSim.Location = new Point(704, 12);
+            btnPauseSim.Location = new Point(538, 12);
             btnPauseSim.Name = "btnPauseSim";
             btnPauseSim.Size = new Size(90, 28);
-            btnPauseSim.TabIndex = 7;
+            btnPauseSim.TabIndex = 5;
             btnPauseSim.Text = "Pausar";
             btnPauseSim.UseVisualStyleBackColor = true;
             btnPauseSim.Click += btnPauseSim_Click;
 
-            btnResetSim.Location = new Point(802, 12);
+            btnResetSim.Location = new Point(636, 12);
             btnResetSim.Name = "btnResetSim";
             btnResetSim.Size = new Size(90, 28);
-            btnResetSim.TabIndex = 8;
+            btnResetSim.TabIndex = 6;
             btnResetSim.Text = "Reiniciar";
             btnResetSim.UseVisualStyleBackColor = true;
             btnResetSim.Click += btnResetSim_Click;
@@ -213,8 +194,6 @@
             pnlSimControls.Controls.Add(btnStartSim);
             pnlSimControls.Controls.Add(trackSpeed);
             pnlSimControls.Controls.Add(lblSpeed);
-            pnlSimControls.Controls.Add(cmbMemoryModel);
-            pnlSimControls.Controls.Add(lblMemoryModel);
             pnlSimControls.Controls.Add(numDisks);
             pnlSimControls.Controls.Add(lblDisks);
 

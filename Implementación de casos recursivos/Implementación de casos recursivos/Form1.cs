@@ -4,7 +4,6 @@ using System.Text;
 using Implementación_de_casos_recursivos.DynamicMemory;
 using Implementación_de_casos_recursivos.Models;
 using Implementación_de_casos_recursivos.Services;
-using Implementación_de_casos_recursivos.StaticMemory;
 
 namespace Implementación_de_casos_recursivos
 {
@@ -29,7 +28,6 @@ namespace Implementación_de_casos_recursivos
         {
             InitializeComponent();
             ConfigureMonochromeGrid();
-            cmbMemoryModel.SelectedIndex = 0;
             ResetSimulationState((int)numDisks.Value);
         }
 
@@ -50,7 +48,6 @@ namespace Implementación_de_casos_recursivos
             dgvResults.AlternatingRowsDefaultCellStyle.ForeColor = Color.Black;
 
             dgvResults.Columns.Clear();
-            dgvResults.Columns.Add("Memoria", "Memoria");
             dgvResults.Columns.Add("Discos", "Discos");
             dgvResults.Columns.Add("ProfundidadMax", "Profundidad Max");
             dgvResults.Columns.Add("LlamadasRecursivas", "Llamadas Recursivas");
@@ -83,7 +80,6 @@ namespace Implementación_de_casos_recursivos
             btnPauseSim.Enabled = false;
             btnPauseSim.Text = "Pausar";
             numDisks.Enabled = true;
-            cmbMemoryModel.Enabled = true;
             lblSimStatus.Text = $"Listo para simular {diskCount} discos.";
             picCanvas.Invalidate();
         }
@@ -93,26 +89,15 @@ namespace Implementación_de_casos_recursivos
             int diskCount = (int)numDisks.Value;
             ResetSimulationState(diskCount);
 
-            RecursionMetrics metrics;
-            if (cmbMemoryModel.SelectedIndex == 0)
-            {
-                StaticHanoiSolver staticSolver = new StaticHanoiSolver();
-                metrics = staticSolver.Solve(diskCount, true);
-                _simulationMoves = staticSolver.RecordedMoves.ToArray();
-            }
-            else
-            {
-                DynamicHanoiSolver dynamicSolver = new DynamicHanoiSolver();
-                metrics = dynamicSolver.Solve(diskCount, true);
-                _simulationMoves = dynamicSolver.RecordedMoves.ToArray();
-            }
+            DynamicHanoiSolver solver = new DynamicHanoiSolver();
+            RecursionMetrics metrics = solver.Solve(diskCount, true);
+            _simulationMoves = solver.RecordedMoves.ToArray();
 
             numDisks.Enabled = false;
-            cmbMemoryModel.Enabled = false;
             btnStartSim.Enabled = false;
             btnPauseSim.Enabled = true;
 
-            lblSimStatus.Text = $"Ejecutando ({metrics.MemoryModel}) | Profundidad max: {metrics.MaxCallDepth} | Llamadas: {metrics.TotalRecursiveCalls} | Tiempo calculo: {metrics.ElapsedMilliseconds:F4} ms";
+            lblSimStatus.Text = $"Ejecutando | Profundidad max: {metrics.MaxCallDepth} | Llamadas: {metrics.TotalRecursiveCalls} | Tiempo calculo: {metrics.ElapsedMilliseconds:F4} ms";
             simTimer.Interval = trackSpeed.Value;
             simTimer.Start();
         }
@@ -151,7 +136,6 @@ namespace Implementación_de_casos_recursivos
                 btnPauseSim.Enabled = false;
                 btnStartSim.Enabled = true;
                 numDisks.Enabled = true;
-                cmbMemoryModel.Enabled = true;
                 lblSimStatus.Text = $"Simulacion completada: {_simulationMoves.Length} movimientos totales.";
                 return;
             }
@@ -257,7 +241,7 @@ namespace Implementación_de_casos_recursivos
 
             if (chkRecordMoves.Checked && maxDepth > 16)
             {
-                MessageBox.Show("El registro de movimientos en memoria dinamica requiere demasiada memoria para profundidades mayores a 16. Desmarque la casilla o reduzca el maximo a 16.", "Advertencia de memoria", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("El registro de movimientos requiere demasiada memoria para profundidades mayores a 16. Desmarque la casilla o reduzca el maximo a 16.", "Advertencia de memoria", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -276,7 +260,6 @@ namespace Implementación_de_casos_recursivos
             {
                 _benchmarkResults.Add(metric);
                 dgvResults.Rows.Add(
-                    metric.MemoryModel == MemoryModelType.Static ? "Estatica" : "Dinamica",
                     metric.DiskCount,
                     metric.MaxCallDepth,
                     metric.TotalRecursiveCalls.ToString("N0", CultureInfo.InvariantCulture),
@@ -285,7 +268,7 @@ namespace Implementación_de_casos_recursivos
                     metric.ElapsedTicks.ToString("N0", CultureInfo.InvariantCulture),
                     metric.AllocatedBytes.ToString("N0", CultureInfo.InvariantCulture)
                 );
-                lblBenchmarkStatus.Text = $"Procesando profundidad {metric.DiskCount} ({metric.MemoryModel})...";
+                lblBenchmarkStatus.Text = $"Procesando profundidad {metric.DiskCount}...";
                 picChart.Invalidate();
             });
 
@@ -343,12 +326,11 @@ namespace Implementación_de_casos_recursivos
             }
 
             StringBuilder sb = new StringBuilder();
-            sb.AppendLine("Memoria,Discos,ProfundidadMax,LlamadasRecursivas,Movimientos,TiempoMs,Ticks,BytesAsignados");
+            sb.AppendLine("Discos,ProfundidadMax,LlamadasRecursivas,Movimientos,TiempoMs,Ticks,BytesAsignados");
 
             foreach (RecursionMetrics item in _benchmarkResults)
             {
                 sb.AppendLine(string.Join(",",
-                    item.MemoryModel.ToString(),
                     item.DiskCount.ToString(CultureInfo.InvariantCulture),
                     item.MaxCallDepth.ToString(CultureInfo.InvariantCulture),
                     item.TotalRecursiveCalls.ToString(CultureInfo.InvariantCulture),
@@ -401,19 +383,13 @@ namespace Implementación_de_casos_recursivos
                 return;
             }
 
-            List<RecursionMetrics> staticPoints = _benchmarkResults
-                .Where(m => m.MemoryModel == MemoryModelType.Static)
+            List<RecursionMetrics> points = _benchmarkResults
                 .OrderBy(m => m.DiskCount)
                 .ToList();
 
-            List<RecursionMetrics> dynamicPoints = _benchmarkResults
-                .Where(m => m.MemoryModel == MemoryModelType.Dynamic)
-                .OrderBy(m => m.DiskCount)
-                .ToList();
-
-            int minDepth = _benchmarkResults.Min(m => m.DiskCount);
-            int maxDepth = _benchmarkResults.Max(m => m.DiskCount);
-            double maxMs = Math.Max(0.001, _benchmarkResults.Max(m => m.ElapsedMilliseconds));
+            int minDepth = points.Min(m => m.DiskCount);
+            int maxDepth = points.Max(m => m.DiskCount);
+            double maxMs = Math.Max(0.001, points.Max(m => m.ElapsedMilliseconds));
 
             using Pen gridPen = new Pen(Color.FromArgb(230, 230, 230), 1F);
             using Pen axisPen = new Pen(Color.Black, 1.5F);
@@ -439,21 +415,7 @@ namespace Implementación_de_casos_recursivos
                 g.DrawString(d.ToString(CultureInfo.InvariantCulture), axisFont, Brushes.Black, x - 8, topMargin + plotHeight + 6);
             }
 
-            DrawSeries(g, staticPoints, minDepth, depthSpan, maxMs, leftMargin, topMargin, plotWidth, plotHeight, false);
-            DrawSeries(g, dynamicPoints, minDepth, depthSpan, maxMs, leftMargin, topMargin, plotWidth, plotHeight, true);
-
-            int legendX = leftMargin + 14;
-            int legendY = topMargin + 8;
-            using Pen staticLegendPen = new Pen(Color.Black, 2F);
-            using Pen dynamicLegendPen = new Pen(Color.FromArgb(90, 90, 90), 2F) { DashStyle = DashStyle.Dash };
-
-            g.DrawLine(staticLegendPen, legendX, legendY + 7, legendX + 24, legendY + 7);
-            g.FillRectangle(Brushes.Black, legendX + 9, legendY + 4, 6, 6);
-            g.DrawString("Memoria Estatica", axisFont, Brushes.Black, legendX + 30, legendY);
-
-            g.DrawLine(dynamicLegendPen, legendX + 150, legendY + 7, legendX + 174, legendY + 7);
-            g.DrawEllipse(staticLegendPen, legendX + 159, legendY + 4, 6, 6);
-            g.DrawString("Memoria Dinamica", axisFont, Brushes.Black, legendX + 180, legendY);
+            DrawSeries(g, points, minDepth, depthSpan, maxMs, leftMargin, topMargin, plotWidth, plotHeight);
         }
 
         private static void DrawSeries(
@@ -465,8 +427,7 @@ namespace Implementación_de_casos_recursivos
             int leftMargin,
             int topMargin,
             int plotWidth,
-            int plotHeight,
-            bool isDashed)
+            int plotHeight)
         {
             if (points.Count == 0)
             {
@@ -481,10 +442,7 @@ namespace Implementación_de_casos_recursivos
                 coords[i] = new PointF(x, y);
             }
 
-            using Pen linePen = isDashed
-                ? new Pen(Color.FromArgb(90, 90, 90), 2F) { DashStyle = DashStyle.Dash }
-                : new Pen(Color.Black, 2F);
-
+            using Pen linePen = new Pen(Color.Black, 2F);
             if (coords.Length > 1)
             {
                 g.DrawLines(linePen, coords);
@@ -492,15 +450,7 @@ namespace Implementación_de_casos_recursivos
 
             foreach (PointF pt in coords)
             {
-                if (isDashed)
-                {
-                    g.FillEllipse(Brushes.White, pt.X - 3.5F, pt.Y - 3.5F, 7F, 7F);
-                    g.DrawEllipse(Pens.Black, pt.X - 3.5F, pt.Y - 3.5F, 7F, 7F);
-                }
-                else
-                {
-                    g.FillRectangle(Brushes.Black, pt.X - 3F, pt.Y - 3F, 6F, 6F);
-                }
+                g.FillRectangle(Brushes.Black, pt.X - 3F, pt.Y - 3F, 6F, 6F);
             }
         }
     }

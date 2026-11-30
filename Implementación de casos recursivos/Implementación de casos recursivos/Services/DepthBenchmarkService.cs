@@ -1,6 +1,5 @@
 using Implementación_de_casos_recursivos.DynamicMemory;
 using Implementación_de_casos_recursivos.Models;
-using Implementación_de_casos_recursivos.StaticMemory;
 
 namespace Implementación_de_casos_recursivos.Services
 {
@@ -13,31 +12,25 @@ namespace Implementación_de_casos_recursivos.Services
             IProgress<RecursionMetrics>? progress = null,
             CancellationToken cancellationToken = default)
         {
-            if (minDepth < 1 || maxDepth < minDepth || maxDepth > StaticHanoiSolver.MaxSupportedDisks)
+            if (minDepth < 1 || maxDepth < minDepth || maxDepth > DynamicHanoiSolver.MaxSupportedDisks)
             {
-                throw new ArgumentOutOfRangeException(nameof(maxDepth), $"El rango de profundidad debe estar entre 1 y {StaticHanoiSolver.MaxSupportedDisks}.");
+                throw new ArgumentOutOfRangeException(nameof(maxDepth), $"El rango de profundidad debe estar entre 1 y {DynamicHanoiSolver.MaxSupportedDisks}.");
             }
 
             return await Task.Run(() =>
             {
                 List<RecursionMetrics> results = new List<RecursionMetrics>();
-                StaticHanoiSolver staticSolver = new StaticHanoiSolver();
-                DynamicHanoiSolver dynamicSolver = new DynamicHanoiSolver();
+                DynamicHanoiSolver solver = new DynamicHanoiSolver();
 
-                staticSolver.Solve(1, false, cancellationToken);
-                dynamicSolver.Solve(1, false, cancellationToken);
+                solver.Solve(1, false, cancellationToken);
 
                 for (int depth = minDepth; depth <= maxDepth; depth++)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
 
-                    RecursionMetrics staticMetrics = staticSolver.Solve(depth, recordMoves, cancellationToken);
-                    results.Add(staticMetrics);
-                    progress?.Report(staticMetrics);
-
-                    RecursionMetrics dynamicMetrics = dynamicSolver.Solve(depth, recordMoves, cancellationToken);
-                    results.Add(dynamicMetrics);
-                    progress?.Report(dynamicMetrics);
+                    RecursionMetrics metrics = solver.Solve(depth, recordMoves, cancellationToken);
+                    results.Add(metrics);
+                    progress?.Report(metrics);
                 }
 
                 return (IReadOnlyList<RecursionMetrics>)results;
